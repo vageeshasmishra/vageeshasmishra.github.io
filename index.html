@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vageesha Mishra — Architecture Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#F5F0E8;
+  --charcoal:#1A1916;
+  --warm-gray:#8A8578;
+  --dark-gray:#2E2D2A;
+  --accent:#C4A882;
+  --accent-light:#E8D9C0;
+  --white:#FDFCFA;
+  --line:#D4CEBC;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--charcoal);color:var(--cream);font-family:'Space Mono',monospace;overflow-x:hidden;cursor:none}
+
+.cursor{position:fixed;width:10px;height:10px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s ease,width 0.3s ease,height 0.3s ease,background 0.3s ease}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1px solid var(--accent);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform 0.15s ease,opacity 0.3s ease}
+.cursor-ring.hover{width:52px;height:52px;border-color:var(--cream)}
+
+#loader{position:fixed;inset:0;background:var(--charcoal);z-index:10000;display:flex;align-items:center;justify-content:center;transition:opacity 0.8s ease}
+#loader.out{opacity:0;pointer-events:none}
+.loader-text{font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,6vw,80px);letter-spacing:0.4em;color:var(--cream);overflow:hidden}
+.loader-text span{display:inline-block;animation:slideUp 0.6s ease forwards;opacity:0}
+@keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:1.5rem 4rem;display:flex;justify-content:space-between;align-items:center;mix-blend-mode:difference}
+.nav-name{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:0.3em;color:var(--cream)}
+.nav-links{display:flex;gap:2.5rem}
+.nav-links a{color:var(--cream);text-decoration:none;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;opacity:0.6;transition:opacity 0.3s;cursor:pointer}
+.nav-links a:hover{opacity:1}
+
+#hero{height:100vh;position:relative;display:flex;align-items:flex-end;padding:0 4rem 4rem;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(160deg,#0D0C0A 0%,#1A1916 50%,#232018 100%)}
+.hero-grid{position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 79px,rgba(196,168,130,0.04) 80px),repeating-linear-gradient(90deg,transparent,transparent 79px,rgba(196,168,130,0.04) 80px);animation:gridDrift 20s linear infinite}
+@keyframes gridDrift{from{transform:translateY(0)}to{transform:translateY(80px)}}
+.hero-year{position:absolute;top:50%;right:4rem;transform:translateY(-50%) rotate(90deg);font-size:0.6rem;letter-spacing:0.4em;color:var(--warm-gray);white-space:nowrap}
+.hero-content{position:relative;z-index:2;max-width:900px}
+.hero-label{font-size:0.6rem;letter-spacing:0.4em;color:var(--accent);margin-bottom:1.5rem;text-transform:uppercase}
+.hero-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,10vw,140px);line-height:0.9;color:var(--cream);margin-bottom:0.5rem;overflow:hidden}
+.hero-name .line{display:block;transform:translateY(100%);animation:revealUp 0.8s ease forwards}
+.hero-name .line:nth-child(1){animation-delay:0.4s}
+.hero-name .line:nth-child(2){animation-delay:0.55s;color:transparent;-webkit-text-stroke:1px var(--cream)}
+@keyframes revealUp{to{transform:translateY(0)}}
+.hero-tagline{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(16px,2vw,22px);color:var(--accent-light);margin-top:1.5rem;opacity:0;animation:fadeIn 0.8s ease 1.2s forwards}
+@keyframes fadeIn{to{opacity:1}}
+.hero-meta{position:absolute;bottom:4rem;right:4rem;text-align:right;opacity:0;animation:fadeIn 0.8s ease 1.4s forwards}
+.hero-meta p{font-size:0.6rem;letter-spacing:0.2em;color:var(--warm-gray);margin-bottom:0.3rem}
+.hero-scroll{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--warm-gray);font-size:0.55rem;letter-spacing:0.3em;text-transform:uppercase;opacity:0;animation:fadeIn 0.8s ease 1.6s forwards}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--accent),transparent);animation:scrollPulse 2s ease infinite}
+@keyframes scrollPulse{0%,100%{transform:scaleY(1);opacity:0.6}50%{transform:scaleY(1.3);opacity:1}}
+
+section{padding:8rem 4rem}
+.section-label{font-size:0.6rem;letter-spacing:0.4em;color:var(--accent);text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:1rem}
+.section-label::after{content:'';flex:1;height:1px;background:var(--accent);max-width:60px}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,5vw,72px);color:var(--cream);margin-bottom:3rem;line-height:1}
+
+#about{background:var(--cream);color:var(--charcoal)}
+#about .section-label{color:var(--charcoal);opacity:0.4}
+#about .section-label::after{background:var(--charcoal)}
+#about .section-title{color:var(--charcoal)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start}
+.about-text p{font-family:'Cormorant Garamond',serif;font-size:1.2rem;line-height:1.9;color:#3D3A34;margin-bottom:1.5rem}
+.about-stats{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.stat-card{padding:2rem;border:1px solid var(--line);position:relative;overflow:hidden;transition:transform 0.3s ease}
+.stat-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform 0.4s ease}
+.stat-card:hover::before{transform:scaleX(1)}
+.stat-card:hover{transform:translateY(-4px)}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:3.5rem;color:var(--charcoal);line-height:1}
+.stat-label{font-size:0.65rem;letter-spacing:0.2em;color:var(--warm-gray);text-transform:uppercase;margin-top:0.3rem}
+.skills-section{margin-top:3rem}
+.skills-section h3{font-size:0.6rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--warm-gray);margin-bottom:1.2rem}
+.skill-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.8rem}
+.skill-name{font-size:0.75rem;letter-spacing:0.1em;min-width:140px;color:var(--charcoal)}
+.skill-bar-bg{flex:1;height:2px;background:#E8E2D4}
+.skill-bar{height:2px;background:var(--charcoal);width:0;transition:width 1.2s ease}
+
+#projects{background:var(--charcoal)}
+.project-list{display:flex;flex-direction:column;gap:0}
+.project-item{display:grid;grid-template-columns:80px 1fr 200px;align-items:center;gap:3rem;padding:2.5rem 0;border-bottom:1px solid rgba(196,168,130,0.15);cursor:pointer;transition:all 0.4s ease;position:relative;overflow:hidden}
+.project-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);transform:scaleY(0);transform-origin:bottom;transition:transform 0.4s ease}
+.project-item:hover::before{transform:scaleY(1)}
+.project-item:hover{padding-left:1.5rem}
+.project-num{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:rgba(196,168,130,0.2);transition:color 0.4s ease}
+.project-item:hover .project-num{color:var(--accent)}
+.project-info h3{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:400;color:var(--cream);margin-bottom:0.4rem;transition:color 0.3s}
+.project-info p{font-size:0.65rem;letter-spacing:0.15em;color:var(--warm-gray);text-transform:uppercase}
+.project-tags{display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:flex-end}
+.tag{border:1px solid rgba(196,168,130,0.3);color:var(--warm-gray);font-size:0.6rem;letter-spacing:0.15em;padding:4px 12px;text-transform:uppercase;transition:all 0.3s}
+.project-item:hover .tag{border-color:var(--accent);color:var(--accent)}
+
+.featured-project{margin-top:4rem;position:relative;overflow:hidden;border:1px solid rgba(196,168,130,0.2)}
+.featured-header{padding:2.5rem 3rem;background:rgba(196,168,130,0.05);border-bottom:1px solid rgba(196,168,130,0.15);display:flex;justify-content:space-between;align-items:center}
+.featured-badge{font-size:0.55rem;letter-spacing:0.3em;color:var(--accent);text-transform:uppercase;border:1px solid var(--accent);padding:4px 12px}
+.featured-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.featured-text{padding:3rem;border-right:1px solid rgba(196,168,130,0.15)}
+.featured-text h2{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;color:var(--cream);margin-bottom:1.5rem;font-style:italic}
+.featured-text p{font-size:0.8rem;line-height:1.9;color:var(--warm-gray);margin-bottom:1rem}
+.featured-specs{padding:3rem}
+.spec-row{display:flex;justify-content:space-between;padding:1rem 0;border-bottom:1px solid rgba(196,168,130,0.1)}
+.spec-key{font-size:0.6rem;letter-spacing:0.2em;color:var(--warm-gray);text-transform:uppercase}
+.spec-val{font-size:0.75rem;color:var(--cream);text-align:right}
+.floors-visual{margin-top:2rem;display:flex;align-items:flex-end;gap:3px;height:120px}
+.floor-bar{flex:1;background:rgba(196,168,130,0.2);border-top:1px solid var(--accent);position:relative;transition:background 0.3s;cursor:pointer}
+.floor-bar:hover{background:rgba(196,168,130,0.4)}
+.floor-bar span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:0.45rem;letter-spacing:0.1em;color:var(--warm-gray);white-space:nowrap}
+
+/* IMAGE GALLERY STYLES */
+.image-gallery{margin:3rem 0;padding:2rem;border:1px solid rgba(196,168,130,0.15);background:rgba(255,255,255,0.01)}
+.gallery-title{font-size:0.6rem;letter-spacing:0.3em;color:var(--accent);text-transform:uppercase;margin-bottom:1.5rem}
+.gallery-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;margin-bottom:2rem}
+.gallery-item{position:relative;overflow:hidden;aspect-ratio:3/2;background:rgba(10,10,8,0.8);border:1px solid rgba(196,168,130,0.15);cursor:pointer;transition:all 0.4s ease}
+.gallery-item:hover{border-color:var(--accent)}
+.gallery-item img{width:100%;height:100%;object-fit:cover;transition:transform 0.5s ease;display:block}
+.gallery-item:hover img{transform:scale(1.04)}
+.gallery-label{font-size:0.6rem;letter-spacing:0.1em;color:var(--cream);text-transform:uppercase;position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(26,25,22,0.9));padding:1.5rem 0.8rem 0.6rem;text-align:center}
+.gallery-hint{position:absolute;top:0.6rem;right:0.6rem;font-size:0.5rem;letter-spacing:0.1em;color:var(--accent);opacity:0;transition:opacity 0.3s;text-transform:uppercase;background:rgba(26,25,22,0.7);padding:2px 6px}
+.gallery-item:hover .gallery-hint{opacity:1}
+
+.project-gallery-2col{grid-template-columns:repeat(2,1fr)}
+.project-gallery-single{grid-template-columns:1fr}
+/* Full-width project sheet items */
+.gallery-item.sheet-view{aspect-ratio:16/10}
+.gallery-item.sheet-view img{object-fit:contain;background:#111}
+
+.project-detail{padding:4rem;background:rgba(255,255,255,0.02);border-top:1px solid rgba(196,168,130,0.15)}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+.detail-card{padding:1.5rem;border:1px solid rgba(196,168,130,0.15);transition:all 0.3s}
+.detail-card:hover{border-color:var(--accent);background:rgba(196,168,130,0.05)}
+.detail-icon{font-size:1.5rem;margin-bottom:0.8rem;opacity:0.6}
+.detail-card h4{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--cream);margin-bottom:0.5rem}
+.detail-card p{font-size:0.7rem;line-height:1.7;color:var(--warm-gray)}
+
+#experience{background:var(--dark-gray)}
+.timeline{position:relative;padding-left:2rem}
+.timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,var(--accent),transparent)}
+.timeline-item{position:relative;padding:0 0 3rem 3rem}
+.timeline-dot{position:absolute;left:-2.4rem;top:0.4rem;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid var(--dark-gray)}
+.timeline-date{font-size:0.6rem;letter-spacing:0.3em;color:var(--accent);text-transform:uppercase;margin-bottom:0.5rem}
+.timeline-role{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:400;color:var(--cream);margin-bottom:0.3rem}
+.timeline-org{font-size:0.7rem;letter-spacing:0.15em;color:var(--warm-gray);text-transform:uppercase;margin-bottom:1rem}
+.timeline-desc{font-size:0.75rem;line-height:1.8;color:rgba(245,240,232,0.6)}
+.timeline-chips{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1rem}
+.chip{background:rgba(196,168,130,0.1);border:1px solid rgba(196,168,130,0.2);color:var(--accent-light);font-size:0.6rem;letter-spacing:0.1em;padding:3px 10px;text-transform:uppercase}
+
+#awards{background:var(--charcoal)}
+.awards-list{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.award-item{padding:2rem;border:1px solid rgba(196,168,130,0.15);position:relative;transition:all 0.4s ease;overflow:hidden}
+.award-item::after{content:'★';position:absolute;bottom:-20px;right:1rem;font-size:6rem;color:rgba(196,168,130,0.04);line-height:1;transition:transform 0.4s ease}
+.award-item:hover::after{transform:translateY(-15px)}
+.award-item:hover{border-color:var(--accent);background:rgba(196,168,130,0.04)}
+.award-year{font-size:0.6rem;letter-spacing:0.3em;color:var(--accent);margin-bottom:0.8rem}
+.award-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--cream);margin-bottom:0.5rem}
+.award-org{font-size:0.65rem;letter-spacing:0.1em;color:var(--warm-gray)}
+
+#software{background:var(--cream);color:var(--charcoal)}
+#software .section-label{color:var(--charcoal);opacity:0.4}
+#software .section-label::after{background:var(--charcoal)}
+#software .section-title{color:var(--charcoal)}
+.software-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem}
+.software-card{padding:1.5rem 1rem;border:1px solid var(--line);text-align:center;transition:all 0.3s;position:relative;overflow:hidden}
+.software-card::before{content:'';position:absolute;inset:0;background:var(--charcoal);transform:translateY(100%);transition:transform 0.4s ease;z-index:0}
+.software-card:hover::before{transform:translateY(0)}
+.software-card:hover .sw-name{color:var(--cream)}
+.software-card:hover .sw-cat{color:var(--accent)}
+.sw-name{font-size:0.75rem;font-weight:700;letter-spacing:0.1em;color:var(--charcoal);text-transform:uppercase;position:relative;z-index:1;transition:color 0.4s}
+.sw-cat{font-size:0.6rem;letter-spacing:0.15em;color:var(--warm-gray);margin-top:0.3rem;position:relative;z-index:1;transition:color 0.4s}
+
+#contact{background:var(--charcoal);text-align:center;padding:8rem 4rem 6rem}
+.contact-big{font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,8vw,120px);color:var(--cream);line-height:0.95;margin-bottom:2rem}
+.contact-big span{color:transparent;-webkit-text-stroke:1px var(--accent)}
+.contact-links{display:flex;gap:3rem;justify-content:center;margin-top:3rem;flex-wrap:wrap}
+.contact-link{display:flex;flex-direction:column;align-items:center;gap:0.5rem;text-decoration:none;color:var(--cream);transition:color 0.3s}
+.contact-link:hover{color:var(--accent)}
+.contact-link-label{font-size:0.55rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--warm-gray)}
+.contact-link-value{font-size:0.8rem;letter-spacing:0.05em}
+.contact-divider{color:rgba(196,168,130,0.2)}
+footer{padding:2rem 4rem;border-top:1px solid rgba(196,168,130,0.1);display:flex;justify-content:space-between;align-items:center;font-size:0.6rem;letter-spacing:0.15em;color:var(--warm-gray)}
+
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 0.8s ease,transform 0.8s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity 0.8s ease,transform 0.8s ease}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+
+.marquee-wrap{overflow:hidden;border-top:1px solid rgba(196,168,130,0.15);border-bottom:1px solid rgba(196,168,130,0.15);padding:1.2rem 0;margin:4rem 0}
+.marquee{display:flex;gap:4rem;animation:marquee 20s linear infinite;white-space:nowrap}
+.marquee-text{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:0.2em;color:rgba(196,168,130,0.3)}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* LIGHTBOX */
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:20000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s ease}
+#lightbox.active{opacity:1;pointer-events:all}
+#lightbox img{max-width:94vw;max-height:92vh;object-fit:contain;box-shadow:0 0 60px rgba(0,0,0,0.8)}
+#lb-close{position:absolute;top:1.5rem;right:2rem;color:var(--accent);font-size:2rem;cursor:pointer;font-family:'Bebas Neue',sans-serif;letter-spacing:0.1em;opacity:0.7;transition:opacity 0.2s;line-height:1}
+#lb-close:hover{opacity:1}
+#lb-hint{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);font-size:0.55rem;letter-spacing:0.3em;color:var(--warm-gray);text-transform:uppercase}
+
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem}
+  section{padding:4rem 1.5rem}
+  #hero{padding:0 1.5rem 3rem}
+  .about-grid,.featured-body{grid-template-columns:1fr}
+  .project-item{grid-template-columns:50px 1fr;gap:1rem}
+  .project-tags{display:none}
+  .software-grid{grid-template-columns:repeat(2,1fr)}
+  .awards-list,.detail-grid{grid-template-columns:1fr}
+  .gallery-grid,.project-gallery-2col{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div id="loader">
+  <div class="loader-text">
+    <span style="animation-delay:0.1s">V</span><span style="animation-delay:0.15s">A</span><span style="animation-delay:0.2s">G</span><span style="animation-delay:0.25s">E</span><span style="animation-delay:0.3s">E</span><span style="animation-delay:0.35s">S</span><span style="animation-delay:0.4s">H</span><span style="animation-delay:0.45s">A</span>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+  <span id="lb-close" onclick="closeLightbox()">✕ CLOSE</span>
+  <img id="lb-img" src="" alt="">
+  <div id="lb-hint">Click anywhere to close</div>
+</div>
+
+<nav>
+  <div class="nav-name">VM</div>
+  <div class="nav-links">
+    <a onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">About</a>
+    <a onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">Work</a>
+    <a onclick="document.getElementById('experience').scrollIntoView({behavior:'smooth'})">Experience</a>
+    <a onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-year">SELECTED WORK — 2020 / 2025</div>
+  <div class="hero-content">
+    <div class="hero-label">Architecture Portfolio</div>
+    <h1 class="hero-name">
+      <span class="line">VAGEESHA</span>
+      <span class="line">MISHRA</span>
+    </h1>
+    <p class="hero-tagline">Designing spaces that are thoughtful, efficient &amp; engaging</p>
+  </div>
+  <div class="hero-meta">
+    <p>Junior Architect</p>
+    <p>Navi Mumbai, India</p>
+    <p>B.Arch — Amity University</p>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label reveal">Profile</div>
+  <div class="section-title reveal">WHO<br>AM I?</div>
+  <div class="about-grid">
+    <div class="about-text reveal-left">
+      <p>An architecture graduate with a passion for sustainable design and a belief that the built environment should respond thoughtfully to its context — climatic, cultural, and human.</p>
+      <p>From a 90-storey green skyscraper in Mumbai's TOD zone to a desert bungalow in Jaisalmer engineered against sandstorms, every project is an exercise in problem-solving with purpose.</p>
+      <p>Currently working as a Junior Architect at Architecture Associates, Navi Mumbai, translating designs into reality through technical drawings, material specifications, and custom furniture design.</p>
+      <div class="skills-section">
+        <h3>Core Skills</h3>
+        <div class="skill-row"><span class="skill-name">Architectural Design</span><div class="skill-bar-bg"><div class="skill-bar" data-width="95"></div></div></div>
+        <div class="skill-row"><span class="skill-name">Interior Design</span><div class="skill-bar-bg"><div class="skill-bar" data-width="88"></div></div></div>
+        <div class="skill-row"><span class="skill-name">3D Modelling</span><div class="skill-bar-bg"><div class="skill-bar" data-width="90"></div></div></div>
+        <div class="skill-row"><span class="skill-name">Technical Drafting</span><div class="skill-bar-bg"><div class="skill-bar" data-width="92"></div></div></div>
+        <div class="skill-row"><span class="skill-name">Sustainable Design</span><div class="skill-bar-bg"><div class="skill-bar" data-width="85"></div></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="about-stats reveal">
+        <div class="stat-card">
+          <div class="stat-num">5+</div>
+          <div class="stat-label">Years of Study &amp; Practice</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">90</div>
+          <div class="stat-label">Storey Thesis Skyscraper</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">4</div>
+          <div class="stat-label">Major Project Types</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">8</div>
+          <div class="stat-label">Months Internship</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div style="background:var(--charcoal)">
+  <div class="marquee-wrap">
+    <div class="marquee">
+      <span class="marquee-text">SUSTAINABLE DESIGN&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+      <span class="marquee-text">SKYSCRAPER&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+      <span class="marquee-text">BRUTALIST ARCHITECTURE&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+      <span class="marquee-text">VERTICAL HORTICULTURE&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+      <span class="marquee-text">TRANSIT ORIENTED DEVELOPMENT&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+      <span class="marquee-text">INTERIOR DESIGN&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+      <span class="marquee-text">SUSTAINABLE DESIGN&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+      <span class="marquee-text">SKYSCRAPER&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+      <span class="marquee-text">BRUTALIST ARCHITECTURE&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+      <span class="marquee-text">VERTICAL HORTICULTURE&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+      <span class="marquee-text">TRANSIT ORIENTED DEVELOPMENT&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+      <span class="marquee-text">INTERIOR DESIGN&nbsp;&nbsp;·&nbsp;&nbsp;</span>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label reveal">Selected Work</div>
+  <div class="section-title reveal">PROJECTS</div>
+
+  <!-- Thesis Featured -->
+  <div class="featured-project reveal">
+    <div class="featured-header">
+      <div>
+        <span class="featured-badge">Thesis Project — 2025</span>
+        <h2 style="font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--cream);margin-top:0.8rem;letter-spacing:0.05em">LIVING VERTICALE</h2>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:0.6rem;letter-spacing:0.2em;color:var(--warm-gray);text-transform:uppercase">Lower Parel, Mumbai</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--accent);letter-spacing:0.1em">Transit Oriented Development Zone</div>
+      </div>
+    </div>
+    <div class="featured-body">
+      <div class="featured-text">
+        <h2>A vertical city where living, commerce, and nature coexist seamlessly</h2>
+        <p>In a Mumbai where land is scarce and density is inevitable, this thesis proposes not just a tall building — but a vertical ecosystem. A 90-storey mixed-use tower integrating residential apartments (3–5 BHK &amp; duplexes), a hotel, shopping complex, and a sky forest at the crown.</p>
+        <p>Residential floor plans are inspired by the Mughal <em>Charbagh</em> — the paradise garden — reinterpreted vertically through symmetrical axial layouts, integration of nature, and a profound sense of harmony within density.</p>
+        <p>Structural stability is achieved through a core-outrigger system connecting the central reinforced concrete core to perimeter columns, enabling flexible floor layouts while resisting seismic and wind forces.</p>
+      </div>
+      <div class="featured-specs">
+        <div class="spec-row"><span class="spec-key">Floors</span><span class="spec-val">90 Storeys</span></div>
+        <div class="spec-row"><span class="spec-key">Site</span><span class="spec-val">Lower Parel, Mumbai</span></div>
+        <div class="spec-row"><span class="spec-key">Zone</span><span class="spec-val">TOD Zone</span></div>
+        <div class="spec-row"><span class="spec-key">Open Space</span><span class="spec-val">68% of Ground</span></div>
+        <div class="spec-row"><span class="spec-key">Structural</span><span class="spec-val">Core Outrigger System</span></div>
+        <div class="spec-row"><span class="spec-key">Inspiration</span><span class="spec-val">Mughal Charbagh</span></div>
+        <div class="spec-row"><span class="spec-key">Functions</span><span class="spec-val">Residential, Hotel, Retail, Sky Forest</span></div>
+        <div class="spec-row"><span class="spec-key">Sustainability</span><span class="spec-val">Green &amp; Smart Systems</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVING VERTICALE IMAGE GALLERY -->
+  <div class="image-gallery reveal">
+    <div class="gallery-title">Living Verticale — Project Sheets</div>
+    <div class="gallery-grid project-gallery-2col">
+      <div class="gallery-item" onclick="openLightbox('images/lv-renders.jpg','Living Verticale — 3D Renders')">
+        <img src="images/lv-renders.jpg" alt="Living Verticale 3D Renders" loading="lazy">
+        <div class="gallery-hint">Zoom</div>
+        <div class="gallery-label">3D Renders</div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('images/lv-form.jpg','Living Verticale — Form Development')">
+        <img src="images/lv-form.jpg" alt="Form Development & Site Context" loading="lazy">
+        <div class="gallery-hint">Zoom</div>
+        <div class="gallery-label">Form Development</div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('images/lv-structural.jpg','Living Verticale — Structural & Stacking')">
+        <img src="images/lv-structural.jpg" alt="Structural System & Stacked Diagram" loading="lazy">
+        <div class="gallery-hint">Zoom</div>
+        <div class="gallery-label">Structural System</div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox('images/lv-sections.jpg','Living Verticale — Floor Plans & Sections')">
+        <img src="images/lv-sections.jpg" alt="Floor Plans & Sections" loading="lazy">
+        <div class="gallery-hint">Zoom</div>
+        <div class="gallery-label">Floor Plans &amp; Sections</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Other Projects -->
+  <div style="margin-top:4rem">
+    <div class="section-label reveal" style="margin-bottom:2rem">Other Projects</div>
+
+    <div class="project-list">
+      <div class="project-item reveal">
+        <div class="project-num">02</div>
+        <div class="project-info">
+          <h3>Gated Housing Society</h3>
+          <p>Kamshet, Maharashtra — Trustee Selected Academic Project</p>
+        </div>
+        <div class="project-tags">
+          <span class="tag">Brutalism</span>
+          <span class="tag">Vertical Horticulture</span>
+          <span class="tag">G+20</span>
+        </div>
+      </div>
+
+      <div style="margin:2rem 0">
+        <div class="image-gallery reveal">
+          <div class="gallery-title">Gated Housing Society — Project Documentation</div>
+          <div class="gallery-grid project-gallery-2col">
+            <div class="gallery-item" onclick="openLightbox('images/gh-plans.jpg','Gated Housing — Site Plan & Apartment Layouts')">
+              <img src="images/gh-plans.jpg" alt="Site Plan & Apartment Layouts" loading="lazy">
+              <div class="gallery-hint">Zoom</div>
+              <div class="gallery-label">Site Plan &amp; Apartments</div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox('images/gh-houses.jpg','Gated Housing — House Types & Renders')">
+              <img src="images/gh-houses.jpg" alt="House Types & 3D Renders" loading="lazy">
+              <div class="gallery-hint">Zoom</div>
+              <div class="gallery-label">House Types &amp; Renders</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-item reveal">
+        <div class="project-num">03</div>
+        <div class="project-info">
+          <h3>Desert Bungalow</h3>
+          <p>Jaisalmer, Rajasthan — Climate Responsive Design</p>
+        </div>
+        <div class="project-tags">
+          <span class="tag">Vernacular</span>
+          <span class="tag">2380 sqm</span>
+          <span class="tag">Passive Design</span>
+        </div>
+      </div>
+
+      <div style="margin:2rem 0">
+        <div class="image-gallery reveal">
+          <div class="gallery-title">Desert Bungalow — Full Project Sheet</div>
+          <div class="gallery-grid project-gallery-single">
+            <div class="gallery-item sheet-view" onclick="openLightbox('images/bg-plans.jpg','Desert Bungalow — Full Project Sheet')">
+              <img src="images/bg-plans.jpg" alt="Desert Bungalow — Full Project Sheet" loading="lazy">
+              <div class="gallery-hint">Zoom</div>
+              <div class="gallery-label">Floor Plans, Sections &amp; Climatic Strategy</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-item reveal">
+        <div class="project-num">04</div>
+        <div class="project-info">
+          <h3>General Hospital</h3>
+          <p>Vashi, Navi Mumbai — 70-Bed Healthcare Facility</p>
+        </div>
+        <div class="project-tags">
+          <span class="tag">Healthcare</span>
+          <span class="tag">Courtyard</span>
+          <span class="tag">4 OTs</span>
+        </div>
+      </div>
+
+      <div style="margin:2rem 0">
+        <div class="image-gallery reveal">
+          <div class="gallery-title">General Hospital — Full Project Sheet</div>
+          <div class="gallery-grid project-gallery-single">
+            <div class="gallery-item sheet-view" onclick="openLightbox('images/hosp-plans.jpg','General Hospital — Full Project Sheet')">
+              <img src="images/hosp-plans.jpg" alt="General Hospital — Full Project Sheet" loading="lazy">
+              <div class="gallery-hint">Zoom</div>
+              <div class="gallery-label">Floor Plans, Sections &amp; Facade Design</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-item reveal">
+        <div class="project-num">05</div>
+        <div class="project-info">
+          <h3>Professional Interiors</h3>
+          <p>Nashik &amp; Navi Mumbai — Executed Interior Projects</p>
+        </div>
+        <div class="project-tags">
+          <span class="tag">Interiors</span>
+          <span class="tag">Executed</span>
+          <span class="tag">Freelance</span>
+        </div>
+      </div>
+
+      <div style="margin:2rem 0">
+        <div class="image-gallery reveal">
+          <div class="gallery-title">Professional Interiors — Executed Work</div>
+          <div class="gallery-grid project-gallery-2col">
+            <div class="gallery-item" onclick="openLightbox('images/int-photos.jpg','Interior Photography — Conference &amp; Office Spaces')">
+              <img src="images/int-photos.jpg" alt="Interior Photography — Conference & Office" loading="lazy">
+              <div class="gallery-hint">Zoom</div>
+              <div class="gallery-label">Conference &amp; Office Spaces</div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox('images/int-drawings.jpg','Technical Drawings — Electrical Layout &amp; Furniture')">
+              <img src="images/int-drawings.jpg" alt="Technical Drawings — Electrical & Furniture" loading="lazy">
+              <div class="gallery-hint">Zoom</div>
+              <div class="gallery-label">Technical Drawings</div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox('images/int-partition.jpg','Wooden Partition Wall — Detail Drawings')">
+              <img src="images/int-partition.jpg" alt="Wooden Partition Wall Detail" loading="lazy">
+              <div class="gallery-hint">Zoom</div>
+              <div class="gallery-label">Partition Wall Detail</div>
+            </div>
+            <div class="gallery-item" onclick="openLightbox('images/int-materials.jpg','Material Palette — Finishes &amp; Textures')">
+              <img src="images/int-materials.jpg" alt="Material Palette" loading="lazy">
+              <div class="gallery-hint">Zoom</div>
+              <div class="gallery-label">Material Palette</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project highlight cards -->
+  <div class="project-detail">
+    <div class="section-label reveal" style="color:var(--accent);margin-bottom:2rem">Project Highlights</div>
+    <div class="detail-grid">
+      <div class="detail-card reveal">
+        <div class="detail-icon">🏘</div>
+        <h4>Gated Housing Society</h4>
+        <p>Fusion of vertical horticulture and brutalist architecture. Narrow outside, wide inside — maximising open space while fitting 36 homes. Features mini rotary parking (10 cars/stack) to minimise land use. Trustee-selected for academic excellence.</p>
+      </div>
+      <div class="detail-card reveal">
+        <div class="detail-icon">🏜</div>
+        <h4>Desert Bungalow, Jaisalmer</h4>
+        <p>A modern evolution of the Rajasthani haveli. Courtyards for cross-ventilation, 2m parapet walls and jali screens against south-west sandstorms, hexagonal windows inspired by traditional jharokhas. Positioned to capture cool breeze off Gadisar Lake.</p>
+      </div>
+      <div class="detail-card reveal">
+        <div class="detail-icon">🏥</div>
+        <h4>General Hospital, Vashi</h4>
+        <p>70-bed facility with 4 operation theatres, ICU, NICU, emergency ward, pathology, blood bank, and radiology. Internal courtyard eliminates the long-corridor institutional smell. Basement parking ensures smooth ambulance movement. Facade: wooden-textured aluminium panels &amp; glass.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label reveal">Career</div>
+  <div class="section-title reveal">EXPERIENCE</div>
+  <div class="timeline">
+    <div class="timeline-item reveal">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2025 — Present</div>
+      <div class="timeline-role">Junior Architect</div>
+      <div class="timeline-org">Architecture Associates · Navi Mumbai</div>
+      <div class="timeline-desc">Involved in live projects spanning residential, commercial, and interior typologies. Currently contributing to a Gated Housing Society in Kamshet as designer.</div>
+      <div class="timeline-chips">
+        <span class="chip">Technical Drawings</span>
+        <span class="chip">BOQ Preparation</span>
+        <span class="chip">Custom Furniture</span>
+        <span class="chip">Presentations</span>
+      </div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2024 — 8 Months</div>
+      <div class="timeline-role">Architectural Intern</div>
+      <div class="timeline-org">Architecture Associates · Navi Mumbai</div>
+      <div class="timeline-desc">Gained hands-on experience across electrical, plumbing and tiling layouts, presentations, Bills of Quantities, custom furniture design, furniture working drawings, and architectural competitions.</div>
+      <div class="timeline-chips">
+        <span class="chip">Electrical Layouts</span>
+        <span class="chip">Plumbing</span>
+        <span class="chip">Furniture Working Drawings</span>
+        <span class="chip">Arch Competitions</span>
+      </div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2020 — 2025</div>
+      <div class="timeline-role">Bachelor of Architecture</div>
+      <div class="timeline-org">Amity University · Mumbai, Maharashtra</div>
+      <div class="timeline-desc">Five-year B.Arch programme encompassing architectural design, structural systems, environmental design, urban planning, and construction technology. Completed a 90-storey thesis project as capstone.</div>
+      <div class="timeline-chips">
+        <span class="chip">B.Arch</span>
+        <span class="chip">Thesis: Living Verticale</span>
+        <span class="chip">Trustee Award</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AWARDS -->
+<section id="awards">
+  <div class="section-label reveal">Recognition</div>
+  <div class="section-title reveal">AWARDS &amp;<br>ACHIEVEMENTS</div>
+  <div class="awards-list">
+    <div class="award-item reveal">
+      <div class="award-year">2022</div>
+      <div class="award-title">Special Select — CPK Trophy</div>
+      <div class="award-org">NASA 2022 (National Association of Students of Architecture)</div>
+    </div>
+    <div class="award-item reveal">
+      <div class="award-year">Academic</div>
+      <div class="award-title">Trustee Selected Design Project</div>
+      <div class="award-org">Semester 7 — Gated Housing Society, Amity University</div>
+    </div>
+    <div class="award-item reveal">
+      <div class="award-year">Intercollege</div>
+      <div class="award-title">2nd Place — Product Design &amp; Architecture</div>
+      <div class="award-org">Man-Powered Simple Machine: Designed a Convertible Staircase</div>
+    </div>
+    <div class="award-item reveal">
+      <div class="award-year">Live Work</div>
+      <div class="award-title">Designer — Gated Housing Society</div>
+      <div class="award-org">Kamshet, Maharashtra — Architecture Associates</div>
+    </div>
+  </div>
+</section>
+
+<!-- SOFTWARE -->
+<section id="software">
+  <div class="section-label reveal">Tools</div>
+  <div class="section-title reveal">SOFTWARE</div>
+  <div class="software-grid">
+    <div class="software-card reveal"><div class="sw-name">AutoCAD</div><div class="sw-cat">Autodesk · 2D Drafting</div></div>
+    <div class="software-card reveal"><div class="sw-name">Revit</div><div class="sw-cat">Autodesk · BIM</div></div>
+    <div class="software-card reveal"><div class="sw-name">SketchUp</div><div class="sw-cat">3D Modelling</div></div>
+    <div class="software-card reveal"><div class="sw-name">V-Ray</div><div class="sw-cat">Rendering</div></div>
+    <div class="software-card reveal"><div class="sw-name">Enscape</div><div class="sw-cat">Real-time Render</div></div>
+    <div class="software-card reveal"><div class="sw-name">Photoshop</div><div class="sw-cat">Adobe · Post-processing</div></div>
+    <div class="software-card reveal"><div class="sw-name">FormIt</div><div class="sw-cat">Autodesk · Conceptual</div></div>
+    <div class="software-card reveal"><div class="sw-name">MS Office</div><div class="sw-cat">Documentation</div></div>
+  </div>
+  <div style="margin-top:3rem;padding:2rem;border:1px solid var(--line);max-width:600px;position:relative;overflow:hidden" class="reveal">
+    <div style="font-size:0.6rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--warm-gray);margin-bottom:1rem">Languages</div>
+    <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
+      <span style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--charcoal)">English</span>
+      <span style="color:var(--line)">/</span>
+      <span style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--charcoal)">Hindi</span>
+      <span style="color:var(--line)">/</span>
+      <span style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--charcoal)">Telugu</span>
+      <span style="color:var(--line)">/</span>
+      <span style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--charcoal);opacity:0.5">Français <span style="font-size:0.8rem">(learning)</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-big">
+    LET'S<br><span>BUILD</span><br>TOGETHER
+  </div>
+  <p style="font-size:0.75rem;letter-spacing:0.2em;color:var(--warm-gray);text-transform:uppercase;margin-bottom:0.5rem">Available for opportunities in Architecture &amp; Interior Design</p>
+  <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;color:var(--accent-light)">Navi Mumbai, India · Open to relocation</p>
+  <div class="contact-links">
+    <a class="contact-link" href="mailto:vageesha.mishra@outlook.com">
+      <span class="contact-link-label">Email</span>
+      <span class="contact-link-value">vageesha.mishra@outlook.com</span>
+    </a>
+    <span class="contact-divider">—</span>
+    <a class="contact-link" href="tel:+917558374327">
+      <span class="contact-link-label">Phone</span>
+      <span class="contact-link-value">+91 7558 374 327</span>
+    </a>
+    <span class="contact-divider">—</span>
+    <div class="contact-link" style="cursor:pointer">
+      <span class="contact-link-label">Location</span>
+      <span class="contact-link-value">CBD Belapur, Navi Mumbai</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2025 Vageesha Mishra · Architecture Portfolio</span>
+  <span>Amity University Mumbai · B.Arch</span>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px'});
+setInterval(()=>{rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px'},16);
+document.querySelectorAll('a,button,.project-item,.software-card,.award-item,.stat-card,.gallery-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('hover'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('hover'));
+});
+
+// Loader
+window.addEventListener('load',()=>{
+  setTimeout(()=>document.getElementById('loader').classList.add('out'),1800);
+});
+
+// Scroll reveal
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:0.1});
+document.querySelectorAll('.reveal,.reveal-left').forEach(el=>obs.observe(el));
+
+// Skill bars
+const skillObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.skill-bar').forEach(bar=>{
+        bar.style.width=bar.dataset.width+'%';
+      });
+    }
+  });
+},{threshold:0.3});
+const skillSection=document.querySelector('.skills-section');
+if(skillSection)skillObs.observe(skillSection);
+
+// Lightbox
+function openLightbox(src, caption) {
+  document.getElementById('lb-img').src = src;
+  document.getElementById('lb-img').alt = caption || '';
+  document.getElementById('lightbox').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+  document.body.style.overflow = '';
+}
+document.getElementById('lightbox').addEventListener('click', function(e) {
+  if (e.target === this || e.target === document.getElementById('lb-hint')) closeLightbox();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+</body>
+</html>
